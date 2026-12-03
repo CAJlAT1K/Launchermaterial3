@@ -1,0 +1,33 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q launcher.zip -d _src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - run: gradle assembleDebug --stacktrace
+        working-directory: _src/launcher
+      - run: cp _src/launcher/app/build/outputs/apk/debug/app-debug.apk launcher-debug.apk
+      - run: |
+          git tag -f nightly
+          git push -f origin nightly
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nightly
+          name: Nightly
+          prerelease: true
+          make_latest: false
+          files: launcher-debug.apk
