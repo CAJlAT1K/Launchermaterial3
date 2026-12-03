@@ -10,7 +10,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q launcher.zip -d _src
+      - run: unzip -q mylauncher.zip -d _src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
